@@ -54,6 +54,9 @@ table{border-collapse:collapse;width:100%;font-size:15px}
 td,th{padding:8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
 .tl td:first-child{font-weight:800;color:var(--bad);white-space:nowrap}
 .wrong{border-left:4px solid var(--bad);padding:4px 0 4px 12px;margin:14px 0}
+.modal{position:fixed;inset:0;background:#000a;display:flex;align-items:flex-end;justify-content:center;padding:16px;z-index:9}
+.sheet{background:var(--bg);color:var(--ink);border-radius:18px;padding:20px;max-width:480px;width:100%;border-top:6px solid var(--red)}
+.sheet h2{margin-top:0}.sheet ol{padding-left:22px;margin:0 0 16px}.sheet li{margin-bottom:6px}
 @media(max-width:600px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.q{font-size:19px}}
 @media(prefers-reduced-motion:no-preference){.bar i{transition:width .4s}}
 </style>
@@ -552,6 +555,9 @@ const esc=t=>String(t).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 const hash=t=>{let x=0;for(const ch of t)x=(x*31+ch.charCodeAt(0))|0;return "q"+(x>>>0).toString(36)};
 const Q=D.map(([c,q,a,w,n])=>({id:hash(q),c,q,a:a.split("|"),w:w.split("|"),n}));
 const KEY="lituk-trainer-v1";
+const STANDALONE=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+let BIP=null;addEventListener("beforeinstallprompt",e=>{e.preventDefault();BIP=e});
 let S={};try{S=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 // Leitner boxes: 0 = wrong/new, then 10 min, 1 hour, 12 hours, 1 day, 3 days
@@ -611,7 +617,9 @@ function home(){
   <h2>Practise one topic</h2><div class="topics">${Object.entries(TOP).map(([k,v])=>{const l=Q.filter(q=>q.c===k);const p=mastery(l);return `<button data-t="${k}"><span><b>${v}</b><span>${l.length} Qs, ${p}%</span></span>${bar(p)}</button>`}).join("")}</div>
   <h2>How it works</h2>
   <p class="muted">Get one right and it waits longer before coming back: 10 minutes, 1 hour, 12 hours, 1 day, then 3 days. Get it wrong and it comes back a few questions later and again tomorrow. The wrong options are picked to catch you out: dates close to the real one, and people or courts that are easy to mix up. Any wrong option you fall for comes back next time, and the better you know a question, the trickier its options get. Be honest: tap "Just guessing" or "Don't know" before you pick. A correct guess still counts in a mock score, like the real test, but it doesn't count as knowing it, so the question keeps coming back. Being sure and wrong marks it as a top weak spot. A question counts as mastered after four correct answers in a row, spaced out. Aim for 90% readiness and a few mock passes before test day. The real pass mark is 18 out of 24 (75%).</p>
+  ${STANDALONE?"":`<button id="a2hs" class="big">Add to home screen</button>`}
   <p class="muted">Progress is saved in this browser only. <button id="reset">Reset progress</button></p><div id="rs"></div>`;
+  if($("#a2hs"))$("#a2hs").onclick=a2hs;
   $("#go").onclick=()=>start("smart",pick(Q));
   $("#mock").onclick=()=>start("mock",shuffle(Q).slice(0,24));
   $("#weak").onclick=()=>start("weak",weak());
@@ -710,9 +718,27 @@ function cheat(){
   $("#h").onclick=home;$("#h2").onclick=home;scrollTo(0,0);
 }
 
+// Add to home screen: Android Chrome may offer its own install prompt; iPhone only allows it by hand, so show the steps
+function a2hs(auto){
+  if(BIP&&auto!==true){BIP.prompt();BIP=null;return}
+  const steps=IOS?`<ol><li>Open this page in <b>Safari</b>.</li><li>Tap the <b>Share</b> button (the square with an arrow pointing up) at the bottom of the screen.</li><li>Scroll down and tap <b>Add to Home Screen</b>, then <b>Add</b>.</li></ol>`
+   :/Android/.test(navigator.userAgent)?`<ol><li>Open this page in <b>Chrome</b>.</li><li>Tap the <b>three-dot menu</b> at the top right.</li><li>Tap <b>Add to Home screen</b> (or <b>Install app</b>), then <b>Add</b>.</li></ol>`
+   :`<ol><li>Open this page on your phone.</li><li>iPhone: Safari, then Share, then Add to Home Screen.</li><li>Android: Chrome, then the three-dot menu, then Add to Home screen.</li></ol>`;
+  const m=document.createElement("div");m.className="modal";
+  m.innerHTML=`<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="mt"><h2 id="mt">Put the trainer on your home screen</h2><p>It opens full screen like an app, and you can practise in seconds on the commute. It's free and needs no app store.</p>${steps}<p class="muted">Always open it from the home screen icon after that, so your progress stays in one place.</p><button class="pri big" id="mok">Got it</button></div>`;
+  document.body.append(m);const close=()=>m.remove();$("#mok").onclick=close;m.onclick=e=>{if(e.target===m)close()};$("#mok").focus();
+}
+{ // app icon for the home screen, drawn here so the page stays a single file
+  const cv=document.createElement("canvas");cv.width=cv.height=180;const x=cv.getContext("2d");
+  x.fillStyle="#012169";x.fillRect(0,0,180,180);x.fillStyle="#c8102e";x.fillRect(0,138,180,42);
+  x.fillStyle="#fff";x.textAlign="center";x.textBaseline="middle";x.font="800 70px sans-serif";x.fillText("UK",90,66);x.font="700 26px sans-serif";x.fillText("TEST",90,159);
+  const l=document.createElement("link");l.rel="apple-touch-icon";l.href=cv.toDataURL("image/png");document.head.append(l);
+}
 $("#home").onclick=home;
 document.addEventListener("keydown",e=>{if(!R)return;const n=+e.key,k=e.key.toLowerCase();if(k==="d"||k==="g"){setConf(k)}else if(n>=1&&n<=R.opts.length){choose(n-1);e.preventDefault()}else if(e.key==="Enter"&&R.done&&R.mode!=="mock"&&document.activeElement.tagName!=="BUTTON"){next()}});
 home();
+// show the steps once on a first visit, unless already installed or shown inside another page
+if(!STANDALONE&&self===top&&!S._a2hs){S._a2hs=1;save();setTimeout(()=>a2hs(true),1500)}
 // self-check: every question has unique id and a correct answer not also listed as wrong
 const ids=new Set(Q.map(q=>q.id));if(ids.size!==Q.length)console.warn("duplicate question ids");Q.forEach(q=>{if(q.a.some(x=>q.w.includes(x)))console.warn("answer also in wrong list",q.q)});
 }
