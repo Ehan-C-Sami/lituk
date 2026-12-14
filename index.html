@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-title" content="LITUK">
 <meta name="theme-color" content="#012169">
 <title>Life in the UK trainer</title>
-<meta name="claude:search" content="A study trainer for the Life in the UK test with over 450 questions on dates, saints, flags, festivals, famous people, history, places, government and the courts of the four nations. Questions and answer options are shuffled every time, trap options use near-miss dates and easily confused names, wrong answers come back using spaced repetition, and a timed 24-question mock test mirrors the real exam. Includes a cheat sheet with a timeline, patron saints table and inventors list. Flashcard quiz app in Union flag red, white and blue.">
+<meta name="claude:search" content="A study trainer for the Life in the UK test with over 450 questions on dates, saints, flags, festivals, famous people, history, places, government and the courts of the four nations. Questions and answer options are shuffled every time, trap options use near-miss dates and easily confused names, Don't know and Just guessing buttons keep lucky guesses from counting as learned, wrong answers come back using spaced repetition, and a timed 24-question mock test mirrors the real exam. Includes a cheat sheet with a timeline, patron saints table and inventors list. Flashcard quiz app in Union flag red, white and blue.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -40,6 +40,8 @@ button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 .opt.sel{border-color:var(--blue);background:var(--soft)}
 .opt.ok{border-color:var(--ok);background:var(--okbg)}
 .opt.bad{border-color:var(--bad);background:var(--badbg)}
+.conf{display:flex;gap:8px;margin-top:6px}.conf button{flex:1;font-size:15px;min-height:44px}
+.conf button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:700}
 .q{font-size:21px;font-weight:600;line-height:1.35;margin:12px 0 6px}
 .tag{display:inline-block;font-size:13px;background:var(--soft);padding:3px 10px;border-radius:99px}
 .top{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px;flex-wrap:wrap}
@@ -241,20 +243,20 @@ const D=[
 ["p","Who was the UK's first woman Prime Minister?","Margaret Thatcher","Theresa May|Queen Victoria|Emmeline Pankhurst","Conservative, PM 1979 to 1990."],
 ["p","Which Labour Prime Minister, elected in 1997, oversaw the Good Friday Agreement and devolution?","Tony Blair","Margaret Thatcher|John Major|Gordon Brown","Gordon Brown took over from him in 2007."],
 ["p","Which TWO parties formed the coalition government in 2010? (choose TWO)","Conservatives|Liberal Democrats","Labour|Scottish National Party","David Cameron (Conservative) was PM, Nick Clegg (Lib Dem) was Deputy PM."],
-["p","Who discovered penicillin?","Sir Alexander Fleming","Isaac Newton|Francis Crick|John Macleod","Scottish, in 1928."],
+["p","Who discovered penicillin?","Sir Alexander Fleming","Howard Florey|Ernst Chain|John Macleod","Scottish, in 1928."],
 ["p","Who developed television in the 1920s?","John Logie Baird","Alan Turing|Robert Watson-Watt|Tim Berners-Lee","Scottish. In 1932 he made the first TV broadcast between London and Glasgow."],
 ["p","Who developed radar?","Sir Robert Watson-Watt","John Logie Baird|Frank Whittle|Christopher Cockerell","Scottish. Radar helped win the Battle of Britain."],
 ["p","Who invented the jet engine?","Sir Frank Whittle","Christopher Cockerell|John Logie Baird|Henry Bessemer","In the 1930s."],
 ["p","Who invented the hovercraft?","Sir Christopher Cockerell","Sir Frank Whittle|Isambard Kingdom Brunel|James Goodfellow","In the 1950s."],
 ["p","Whose idea of a 'Turing machine' influenced the development of computers?","Alan Turing","Tim Berners-Lee|John Logie Baird|Peter Mansfield","A British mathematician, 1930s."],
-["p","Who discovered the structure of DNA in 1953?","Francis Crick and James Watson","Ian Wilmut and Keith Campbell|Robert Edwards and Patrick Steptoe|Howard Florey and Ernst Chain","Worked at Cambridge University."],
+["p","Who discovered the structure of DNA in 1953?","Francis Crick and James Watson","Francis Crick and Ian Wilmut|James Watson and Keith Campbell|Robert Edwards and Patrick Steptoe","Worked at Cambridge University."],
 ["p","Who invented the cash machine (ATM)?","James Goodfellow","Tim Berners-Lee|Alan Turing|Frank Whittle","Scottish, in the 1960s."],
 ["p","Who invented the World Wide Web?","Sir Tim Berners-Lee","Alan Turing|James Goodfellow|John Logie Baird","First used successfully in 1990."],
 ["p","Who co-invented MRI (magnetic resonance imaging)?","Sir Peter Mansfield","Sir Ian Wilmut|John Macleod|Francis Crick","A British scientist."],
 ["p","Which Scottish scientist was involved in discovering insulin, used to treat diabetes?","John Macleod","Alexander Fleming|James Goodfellow|Robert Watson-Watt","Insulin: Macleod."],
-["p","Who cloned Dolly the sheep?","Sir Ian Wilmut and Keith Campbell","Francis Crick and James Watson|Robert Edwards and Patrick Steptoe|Howard Florey and Ernst Chain","1996, Roslin Institute."],
-["p","Who developed IVF, leading to the first 'test-tube baby' in 1978?","Sir Robert Edwards and Patrick Steptoe","Ian Wilmut and Keith Campbell|Francis Crick and James Watson|Howard Florey and Ernst Chain","Pairs to remember: DNA = Crick and Watson; Dolly = Wilmut and Campbell; IVF = Edwards and Steptoe; penicillin drug = Florey and Chain."],
-["p","Who developed penicillin into a usable drug?","Howard Florey and Ernst Chain","Francis Crick and James Watson|Ian Wilmut and Keith Campbell|Robert Edwards and Patrick Steptoe","Fleming discovered it; Florey and Chain made it usable."],
+["p","Who cloned Dolly the sheep?","Sir Ian Wilmut and Keith Campbell","Ian Wilmut and Patrick Steptoe|Keith Campbell and James Watson|Francis Crick and James Watson","1996, Roslin Institute."],
+["p","Who developed IVF, leading to the first 'test-tube baby' in 1978?","Sir Robert Edwards and Patrick Steptoe","Robert Edwards and Ian Wilmut|Patrick Steptoe and Keith Campbell|Ian Wilmut and Keith Campbell","Pairs to remember: DNA = Crick and Watson; Dolly = Wilmut and Campbell; IVF = Edwards and Steptoe; penicillin drug = Florey and Chain."],
+["p","Who developed penicillin into a usable drug?","Howard Florey and Ernst Chain","Sir Alexander Fleming|Alexander Fleming and Howard Florey|Ernst Chain and John Macleod","Fleming discovered it; Florey and Chain made it usable."],
 ["p","Who opened the first curry house in Britain and introduced 'shampooing' (Indian head massage)?","Sake Dean Mahomet","Robert Clive|Sir Ludwig Guttmann|Isambard Kingdom Brunel","Born in Bengal in 1759. The Hindoostane Coffee House, 1810."],
 ["p","Who was the first man to run a mile in under four minutes?","Sir Roger Bannister","Sir Steve Redgrave|Sir Mo Farah|Sir Chris Hoy","In 1954."],
 ["p","Which Scottish racing driver won the Formula 1 world championship three times?","Sir Jackie Stewart","Lewis Hamilton|Sir Chris Hoy|Andy Murray","Racing driver from Scotland."],
@@ -519,6 +521,8 @@ const D=[
 ["g","What do Police Community Support Officers (PCSOs) do?","Patrol the streets, work with the public and support police officers","Prosecute criminals in court|Write new laws|Run prisons","They wear a uniform but are not police officers."],
 ["g","Which number do you call in an emergency?","999 or 112","101|111|100","101 is the non-emergency police number."],
 ["g","Which law protects people from discrimination in England, Scotland and Wales?","The Equality Act 2010","The Human Rights Act 1998|The Bill of Rights 1689|The Equal Pay Act 1970","Covers age, disability, sex, race, religion or belief, sexuality and more."],
+["g","When were Forced Marriage Protection Orders introduced in England, Wales and Northern Ireland?","2008","2011|2007|2014","The law was the Forced Marriage (Civil Protection) Act 2007; the orders came in in 2008. Scotland passed a similar law in 2011."],
+["g","When did Scotland pass a law similar to Forced Marriage Protection Orders?","2011","2008|2007|2014","England, Wales and NI: 2008. Scotland: 2011. Hook: Scotland is late again, three years later."],
 ["g","Is forced marriage legal in the UK?","No, it is a criminal offence","Yes, if both families agree|Yes, if it happens abroad|Only if both people are over 16","Courts can issue Forced Marriage Protection Orders."],
 ["g","Is female genital mutilation (FGM) legal in the UK?","No, it is illegal, and so is taking a girl abroad for FGM","Yes, for cultural reasons|Only if done by a doctor|Yes, if done abroad","A serious crime."],
 ["g","What does National Insurance pay for?","State benefits and services such as the State Pension and the NHS","TV licences|Your car insurance|MPs' salaries only","Most working people pay it."],
@@ -553,35 +557,51 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 // Leitner boxes: 0 = wrong/new, then 10 min, 1 hour, 12 hours, 1 day, 3 days
 const INT=[0,6e5,36e5,432e5,864e5,2592e5];
 const st=q=>S[q.id]||{b:0,d:0,r:0,w:0};
-const seen=q=>{const s=st(q);return s.r+s.w>0};
+const seen=q=>{const s=st(q);return s.r+s.w+(s.g||0)>0};
 const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const today=()=>new Date().toDateString();
 const mastery=l=>l.length?Math.round(l.reduce((t,q)=>t+Math.min(st(q).b,4),0)/(l.length*4)*100):0;
 const bar=p=>`<div class="bar"><i style="width:${p}%"></i></div>`;
 
-function grade(q,ok){const s={...st(q)};if(ok){s.r++;s.b=Math.min(s.b+1,5)}else{s.w++;s.b=0}s.d=Date.now()+INT[s.b];S[q.id]=s;const t=today();if(!S._t||S._t.d!==t)S._t={d:t,n:0};S._t.n++;save()}
+// conf: "s" sure, "g" just guessing, "d" don't know. Only a sure correct answer moves a question up a box.
+function grade(q,ok,conf){const s={...st(q)};if(ok&&conf==="s"){s.r++;s.b=Math.min(s.b+1,5)}else if(ok){s.g=(s.g||0)+1;s.b=conf==="g"?Math.min(s.b,1):0}else{s.w++;s.b=0;if(conf==="s")s.cw=(s.cw||0)+1}s.d=Date.now()+INT[s.b];S[q.id]=s;const t=today();if(!S._t||S._t.d!==t)S._t={d:t,n:0};S._t.n++;save()}
 
 // due reviews first (weakest first), then new questions, then the soonest-due rest
 function pick(pool,n=20){const now=Date.now();const due=pool.filter(q=>seen(q)&&st(q).d<=now).sort((a,b)=>st(a).b-st(b).b||st(a).d-st(b).d);const fresh=shuffle(pool.filter(q=>!seen(q)));const later=pool.filter(q=>seen(q)&&st(q).d>now).sort((a,b)=>st(a).d-st(b).d);return shuffle([...new Set([...due.slice(0,12),...fresh,...due,...later])].slice(0,n))}
 const YEARS=[...new Set(Q.map(q=>q.a[0]).filter(a=>/^\d{4}$/.test(a)))];
-// trap options: real dates close to the answer, or people/places from the same group
-function traps(a){if(/^\d{4}$/.test(a))return YEARS.filter(y=>y!==a).sort((x,y)=>Math.abs(x-a)-Math.abs(y-a)).slice(0,4);const g=GROUPS.find(g=>g.includes(a));return g?g.filter(x=>x!==a):[]}
-// options you fell for before come back first, then a random mix of written and trap distractors
+const near=a=>/^\d{4}$/.test(a)?YEARS.filter(y=>y!==a).sort((x,y)=>Math.abs(x-a)-Math.abs(y-a)).slice(0,4):[];
+const STOP=new Set("which what when where year years did does the was were who whom how many much this that with from have has into they their there been about called also most these those them under first king queen england wales scotland ireland northern britain british people country countries part make made became become after before during used must true following known famous".split(" "));
+Q.forEach(q=>q.k=new Set((q.q.toLowerCase().match(/[a-z]{3,}/g)||[]).filter(w=>!STOP.has(w))));
+const shape=s=>/^\d{4}$/.test(s)?"y":/\d/.test(s)?"n":"t";
+// every candidate wrong option gets a "how confusing" score: years named in the note (related events) 3,
+// written distractors 2, easily confused group-mates 1.5, answers to related questions 0.5 + shared words,
+// plus up to 3 for a date within 30 years of the real one
+function hard(q){
+  if(q.h)return q.h;const a=q.a[0],sc=new Map(),put=(x,v)=>{if(!q.a.includes(x))sc.set(x,(sc.get(x)||0)+v)};
+  q.w.forEach(x=>put(x,2));
+  if(shape(a)==="y"){(q.n.match(/\b(1\d{3}|20\d{2})\b/g)||[]).forEach(x=>put(x,3));near(a).forEach(x=>put(x,0))}
+  (GROUPS.find(g=>g.includes(a))||[]).forEach(x=>put(x,1.5));
+  Q.forEach(o=>{if(o===q||o.a.length>1||shape(o.a[0])!==shape(a)||/^(True|False)$/.test(o.a[0]))return;const b=o.a[0];if(b.length>a.length*2+4||a.length>b.length*2+4)return;let n=0;for(const w of q.k)if(o.k.has(w))n++;if(n>=2||(n>=1&&o.c===q.c))put(b,.5+n)});
+  if(shape(a)==="y")for(const [x,v] of sc)if(shape(x)==="y")sc.set(x,v+Math.max(0,3-Math.abs(x-a)/10));
+  return q.h=[...sc];
+}
+// options you fell for before always come back; otherwise the most confusing ones win, with less randomness once you know it better
 function options(q){
   if(q.a[0]==="True"||q.a[0]==="False")return["True","False"];
   if(q.a.length>1)return shuffle([...q.a,...q.w]);
-  const past=(st(q).x||[]).filter(x=>!q.a.includes(x)).slice(-2);
-  const pool=shuffle([...q.w,...traps(q.a[0])]).filter(x=>!q.a.includes(x));
-  return shuffle([q.a[0],...[...new Set([...past,...pool])].slice(0,3)]);
+  const s=st(q),past=(s.x||[]).filter(x=>!q.a.includes(x)).slice(-2),jit=s.b>=2?.5:1.5;
+  const ranked=hard(q).filter(([x])=>!past.includes(x)).map(([x,v])=>[x,v+Math.random()*jit]).sort((p,r)=>r[1]-p[1]).map(p=>p[0]);
+  return shuffle([q.a[0],...[...past,...ranked].slice(0,3)]);
 }
-const weak=()=>shuffle(Q.filter(q=>st(q).w>0).sort((a,b)=>(st(b).w-st(b).r)-(st(a).w-st(a).r)||st(a).b-st(b).b).slice(0,20));
+const shaky=q=>{const s=st(q);return s.w>0||(s.g||0)>0};
+const weak=()=>shuffle(Q.filter(shaky).sort((a,b)=>{const f=q=>{const s=st(q);return s.w+(s.cw||0)+(s.g||0)*.5-s.r};return f(b)-f(a)||st(a).b-st(b).b}).slice(0,20));
 
 let R=null,timer=0;
 function head(){$("#hd").textContent=`Ready: ${mastery(Q)}%`}
 
 function home(){
   R=null;clearInterval(timer);head();
-  const now=Date.now(),m=mastery(Q),mast=Q.filter(q=>st(q).b>=4).length,due=Q.filter(q=>seen(q)&&st(q).d<=now).length,nseen=Q.filter(seen).length,t=S._t&&S._t.d===today()?S._t.n:0,nw=Q.filter(q=>st(q).w>0).length;
+  const now=Date.now(),m=mastery(Q),mast=Q.filter(q=>st(q).b>=4).length,due=Q.filter(q=>seen(q)&&st(q).d<=now).length,nseen=Q.filter(seen).length,t=S._t&&S._t.d===today()?S._t.n:0,nw=Q.filter(shaky).length;
   app.innerHTML=`<h1>Get test-ready, one round at a time</h1>
   <p>${Q.length} questions from the official handbook. Every round shuffles the questions and the answer order, and anything you get wrong comes back until it sticks.</p>
   <div class="score"><span>Readiness</span><strong>${m}%</strong>${bar(m)}
@@ -590,7 +610,7 @@ function home(){
   <div class="row"><button id="mock">Mock test: 24 in 45 min</button><button id="weak" ${nw?"":"disabled"}>Weak spots (${nw})</button><button id="cheat">Cheat sheet</button></div>
   <h2>Practise one topic</h2><div class="topics">${Object.entries(TOP).map(([k,v])=>{const l=Q.filter(q=>q.c===k);const p=mastery(l);return `<button data-t="${k}"><span><b>${v}</b><span>${l.length} Qs, ${p}%</span></span>${bar(p)}</button>`}).join("")}</div>
   <h2>How it works</h2>
-  <p class="muted">Get one right and it waits longer before coming back: 10 minutes, 1 hour, 12 hours, 1 day, then 3 days. Get it wrong and it comes back a few questions later and again tomorrow. The wrong options are picked to catch you out: dates close to the real one, and people or courts that are easy to mix up. Any wrong option you fall for comes back next time, so a lucky guess won't get you through. A question counts as mastered after four correct answers in a row, spaced out. Aim for 90% readiness and a few mock passes before test day. The real pass mark is 18 out of 24 (75%).</p>
+  <p class="muted">Get one right and it waits longer before coming back: 10 minutes, 1 hour, 12 hours, 1 day, then 3 days. Get it wrong and it comes back a few questions later and again tomorrow. The wrong options are picked to catch you out: dates close to the real one, and people or courts that are easy to mix up. Any wrong option you fall for comes back next time, and the better you know a question, the trickier its options get. Be honest: tap "Just guessing" or "Don't know" before you pick. A correct guess still counts in a mock score, like the real test, but it doesn't count as knowing it, so the question keeps coming back. Being sure and wrong marks it as a top weak spot. A question counts as mastered after four correct answers in a row, spaced out. Aim for 90% readiness and a few mock passes before test day. The real pass mark is 18 out of 24 (75%).</p>
   <p class="muted">Progress is saved in this browser only. <button id="reset">Reset progress</button></p><div id="rs"></div>`;
   $("#go").onclick=()=>start("smart",pick(Q));
   $("#mock").onclick=()=>start("mock",shuffle(Q).slice(0,24));
@@ -603,7 +623,7 @@ function home(){
 
 function start(mode,list){
   if(!list.length)return home();
-  R={mode,list,i:0,ok:0,bad:[],once:new Set(),back:new Set()};
+  R={mode,list,i:0,ok:0,lucky:0,bad:[],once:new Set(),back:new Set()};
   clearInterval(timer);
   if(mode==="mock"){R.end=Date.now()+45*60e3;timer=setInterval(tick,1000)}
   show();
@@ -612,20 +632,28 @@ function tick(){const s=Math.max(0,Math.round((R.end-Date.now())/1000)),el=$("#t
 
 function show(){
   const q=R.list[R.i];
-  R.opts=options(q);R.sel=[];R.done=false;
+  R.opts=options(q);R.sel=[];R.done=false;R.conf="s";
   const multi=q.a.length>1,mock=R.mode==="mock";
   app.innerHTML=`<div class="top"><span>Question ${R.i+1} of ${R.list.length}</span>${mock?`<b id="tm"></b>`:`<span class="tag">${esc(TOP[q.c])}</span>`}</div>
   ${bar(R.i/R.list.length*100)}
   <p class="q">${esc(q.q)}</p>${multi?`<p class="muted">Choose two answers.</p>`:""}
+  <div class="conf"><button data-c="d" aria-pressed="false">Don't know</button><button data-c="g" aria-pressed="false">Just guessing</button></div>
+  <p class="muted" id="ch">Not sure? Tap one of these first, then pick your best answer.</p>
   ${R.opts.map((o,i)=>`<button class="opt" data-i="${i}">${esc(o)}</button>`).join("")}
   <div id="fb"></div>
   <div class="row"><button id="quit">${mock?"End test":"Back to home"}</button></div>`;
   app.querySelectorAll(".opt").forEach(b=>b.onclick=()=>choose(+b.dataset.i));
+  app.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>setConf(b.dataset.c));
   $("#quit").onclick=()=>mock?finish():home();
   if(mock)tick();
   scrollTo(0,0);
 }
 
+function setConf(c){
+  if(!R||R.done)return;R.conf=R.conf===c?"s":c;
+  app.querySelectorAll("[data-c]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.c===R.conf));
+  $("#ch").textContent=R.conf==="s"?"Not sure? Tap one of these first, then pick your best answer.":"OK, now pick your best guess.";
+}
 function choose(i){
   if(!R||R.done)return;const q=R.list[R.i],o=R.opts[i];
   if(q.a.length>1){R.sel=R.sel.includes(o)?R.sel.filter(x=>x!==o):[...R.sel,o];mark();if(R.sel.length<2)return}else R.sel=[o];
@@ -635,25 +663,29 @@ function mark(cls){app.querySelectorAll(".opt").forEach(b=>{const o=R.opts[b.dat
 
 function check(){
   const q=R.list[R.i],ok=R.sel.length===q.a.length&&R.sel.every(x=>q.a.includes(x)),first=!R.once.has(q.id);
-  R.done=true;R.a=q.a;grade(q,ok);
+  const c=R.conf,known=ok&&c==="s";
+  R.done=true;R.a=q.a;grade(q,ok,c);
   if(!ok){const s=S[q.id];s.x=[...new Set([...(s.x||[]),...R.sel.filter(x=>!q.a.includes(x))])].slice(-3);save()}
-  if(first){R.once.add(q.id);if(ok)R.ok++;else R.bad.push(q)}
+  if(first){R.once.add(q.id);if(ok)R.ok++;if(ok&&!known)R.lucky++;if(!known)R.bad.push(q)}
+  app.querySelectorAll("[data-c]").forEach(b=>b.disabled=true);
   if(R.mode==="mock"){mark();setTimeout(next,300);return}
   mark(true);
   let again="";
-  if(!ok&&!R.back.has(q.id)){R.back.add(q.id);R.list.splice(Math.min(R.i+4,R.list.length),0,q);again=" It will come back in a few questions."}
-  $("#fb").innerHTML=`<div class="fb ${ok?"ok":"bad"}"><b>${ok?"Correct.":"Not quite. Answer: "+esc(q.a.join(" and "))}</b>${again}<br>${esc(q.n)}</div><button class="pri big" id="nx">Next</button>`;
+  if(!known&&!R.back.has(q.id)){R.back.add(q.id);R.list.splice(Math.min(R.i+4,R.list.length),0,q);again=" It will come back in a few questions."}
+  const msg=known?"Correct.":ok&&c==="g"?"Correct, but you were guessing, so it doesn't count as known yet.":ok?"Lucky! You didn't know it, so it doesn't count yet.":c==="s"?"Not quite, and you were sure, so this one goes to the top of your weak spots. Answer: "+esc(q.a.join(" and ")):"Answer: "+esc(q.a.join(" and "));
+  $("#fb").innerHTML=`<div class="fb ${known?"ok":"bad"}"><b>${msg}</b>${again}<br>${esc(q.n)}</div><button class="pri big" id="nx">Next</button>`;
   $("#nx").onclick=next;$("#nx").focus();
 }
 function next(){if(!R)return;R.i++;R.i>=R.list.length?finish():show()}
 
 function finish(){
   if(!R)return;clearInterval(timer);head();
-  const mock=R.mode==="mock",total=mock?24:R.once.size,pass=R.ok>=18,bad=R.bad;
+  const mock=R.mode==="mock",total=mock?24:R.once.size,ok=R.ok,lucky=R.lucky,pass=ok>=18,bad=R.bad;
   if(mock)R.list.slice(R.i+(R.done?1:0)).forEach(q=>{if(!R.once.has(q.id))bad.push(q)});
-  const again=bad.slice();R=null;
+  const again=bad.slice(),honest=ok-lucky;R=null;
   app.innerHTML=`<h1>${mock?(pass?`<span class="pass">Pass</span>`:`<span class="fail">Not yet</span>`):"Round done"}</h1>
-  <div class="score"><span>${mock?"Score (pass mark 18)":"Right first time"}</span><strong>${total-bad.length} / ${total}</strong>${bar(total?(total-bad.length)/total*100:0)}</div>
+  <div class="score"><span>${mock?"Test score (pass mark 18)":"Correct first time"}</span><strong>${ok} / ${total}</strong>${bar(total?ok/total*100:0)}
+  <p style="margin:12px 0 0">${lucky?`${lucky} of those were guesses. Without guesses: <b>${honest} / ${total}</b>${mock?(honest>=18?" (still a pass)":" (that would not pass)"):""}.`:"No guesses. All of that is real knowledge."}</p></div>
   <div class="row">${again.length?`<button class="pri" id="redo">Practise these ${again.length} again</button>`:""}<button id="more">Another round</button><button id="h">Home</button></div>
   ${again.length?`<h2>Learn these</h2>`+again.map(q=>`<div class="wrong"><b>${esc(q.q)}</b><br>Answer: ${esc(q.a.join(" and "))}<br><span class="muted">${esc(q.n)}</span></div>`).join(""):`<p>Every answer right. Nice one.</p>`}`;
   if($("#redo"))$("#redo").onclick=()=>start("weak",shuffle(again));
@@ -679,7 +711,7 @@ function cheat(){
 }
 
 $("#home").onclick=home;
-document.addEventListener("keydown",e=>{if(!R)return;const n=+e.key;if(n>=1&&n<=R.opts.length){choose(n-1);e.preventDefault()}else if(e.key==="Enter"&&R.done&&R.mode!=="mock"&&document.activeElement.tagName!=="BUTTON"){next()}});
+document.addEventListener("keydown",e=>{if(!R)return;const n=+e.key,k=e.key.toLowerCase();if(k==="d"||k==="g"){setConf(k)}else if(n>=1&&n<=R.opts.length){choose(n-1);e.preventDefault()}else if(e.key==="Enter"&&R.done&&R.mode!=="mock"&&document.activeElement.tagName!=="BUTTON"){next()}});
 home();
 // self-check: every question has unique id and a correct answer not also listed as wrong
 const ids=new Set(Q.map(q=>q.id));if(ids.size!==Q.length)console.warn("duplicate question ids");Q.forEach(q=>{if(q.a.some(x=>q.w.includes(x)))console.warn("answer also in wrong list",q.q)});
