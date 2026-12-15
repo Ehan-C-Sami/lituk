@@ -698,17 +698,21 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 // Leitner boxes: 0 = wrong/new, then 10 min, 1 hour, 12 hours, 1 day, 3 days
 const INT=[0,6e5,36e5,432e5,864e5,2592e5];
 const st=q=>S[q.id]||{b:0,d:0,r:0,w:0};
+// progress saved before that rule: lift questions already known first time
+Q.forEach(q=>{const s=S[q.id];if(s&&s.r&&!s.w&&!s.g&&s.b<3)s.b=3});
 const seen=q=>{const s=st(q);return s.r+s.w+(s.g||0)>0};
 const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const today=()=>new Date().toDateString();
 const mastery=l=>l.length?Math.round(l.reduce((t,q)=>t+Math.min(st(q).b,4),0)/(l.length*4)*100):0;
 const bar=p=>`<div class="bar"><i style="width:${p}%"></i></div>`;
 
-// conf: "s" sure, "g" just guessing, "d" don't know. Only a sure correct answer moves a question up a box.
-function grade(q,ok,conf){const s={...st(q)};if(ok&&conf==="s"){s.r++;s.b=Math.min(s.b+1,5)}else if(ok){s.g=(s.g||0)+1;s.b=conf==="g"?Math.min(s.b,1):0}else{s.w++;s.b=0;if(conf==="s")s.cw=(s.cw||0)+1}s.d=Date.now()+INT[s.b];S[q.id]=s;const t=today();if(!S._t||S._t.d!==t)S._t={d:t,n:0};S._t.n++;save()}
+// conf: "s" sure, "g" just guessing, "d" don't know. Only a sure correct answer moves a question up a box;
+// one never missed or guessed goes straight to box 3, so two right answers master it.
+function grade(q,ok,conf){const s={...st(q)};if(ok&&conf==="s"){s.r++;s.b=Math.min(Math.max(s.b+1,s.w||s.g?0:3),5)}else if(ok){s.g=(s.g||0)+1;s.b=conf==="g"?Math.min(s.b,1):0}else{s.w++;s.b=0;if(conf==="s")s.cw=(s.cw||0)+1}s.d=Date.now()+INT[s.b];S[q.id]=s;const t=today();if(!S._t||S._t.d!==t)S._t={d:t,n:0};S._t.n++;save()}
 
-// due reviews first (weakest first), then new questions, then the soonest-due rest
-function pick(pool,n=24){const now=Date.now();const due=pool.filter(q=>seen(q)&&st(q).d<=now).sort((a,b)=>st(a).b-st(b).b||st(a).d-st(b).d);const fresh=shuffle(pool.filter(q=>!seen(q)));const later=pool.filter(q=>seen(q)&&st(q).d>now).sort((a,b)=>st(a).d-st(b).d);return shuffle([...new Set([...due.slice(0,12),...fresh,...due,...later])].slice(0,n))}
+// until every question has been seen: up to 4 missed ones, the rest new. After that: due reviews (weakest first), then the soonest-due rest
+const OLD=4;
+function pick(pool,n=24){const now=Date.now();const due=pool.filter(q=>seen(q)&&st(q).d<=now).sort((a,b)=>st(a).b-st(b).b||st(a).d-st(b).d);const fresh=shuffle(pool.filter(q=>!seen(q)));const later=pool.filter(q=>seen(q)&&st(q).d>now).sort((a,b)=>st(a).d-st(b).d);return shuffle([...new Set([...due.filter(q=>!st(q).b).slice(0,OLD),...fresh,...due,...later])].slice(0,n))}
 const YEARS=[...new Set(Q.map(q=>q.a[0]).filter(a=>/^\d{4}$/.test(a)))];
 const near=a=>/^\d{4}$/.test(a)?YEARS.filter(y=>y!==a).sort((x,y)=>Math.abs(x-a)-Math.abs(y-a)).slice(0,4):[];
 const STOP=new Set("which what when where year years did does the was were who whom how many much this that with from have has into they their there been about called also most these those them under first king queen england wales scotland ireland northern britain british people country countries part make made became become after before during used must true following known famous".split(" "));
@@ -738,8 +742,9 @@ function options(q){
   const ranked=hard(q).filter(([x])=>!past.includes(x)).map(([x,v])=>[x,v+Math.random()*jit]).sort((p,r)=>r[1]-p[1]).map(p=>p[0]);
   return shuffle([q.a[0],...[...past,...ranked].slice(0,3)]);
 }
-const shaky=q=>{const s=st(q);return s.w>0||(s.g||0)>0};
-const weak=()=>shuffle(Q.filter(shaky).sort((a,b)=>{const f=q=>{const s=st(q);return s.w+(s.cw||0)+(s.g||0)*.5-s.r};return f(b)-f(a)||st(a).b-st(b).b}).slice(0,20));
+// missed or guessed at some point and not mastered since
+const shaky=q=>{const s=st(q);return s.b<4&&(s.w>0||(s.g||0)>0)};
+const weak=()=>shuffle(Q.filter(shaky).sort((a,b)=>{const f=q=>{const s=st(q);return s.w+(s.cw||0)+(s.g||0)*.5-s.r};return f(b)-f(a)||st(a).b-st(b).b}).slice(0,24));
 
 let R=null,timer=0;
 function head(){$("#hd").textContent=`Ready: ${mastery(Q)}%`}
@@ -748,14 +753,15 @@ function home(){
   R=null;clearInterval(timer);head();
   const now=Date.now(),m=mastery(Q),mast=Q.filter(q=>st(q).b>=4).length,due=Q.filter(q=>seen(q)&&st(q).d<=now).length,nseen=Q.filter(seen).length,t=S._t&&S._t.d===today()?S._t.n:0,nw=Q.filter(shaky).length;
   app.innerHTML=`<h1>Get test-ready, one round at a time</h1>
-  <p>${Q.length} questions based on the official handbook. Every round shuffles the questions and the answer order, and anything you get wrong comes back until it sticks.</p>
+  <p>${Q.length} questions based on the official handbook. Every round shuffles the questions and the answer order, and anything you get wrong comes back in a later round.</p>
   <div class="score"><span>Readiness</span><strong>${m}%</strong>${bar(m)}
-  <div class="stats"><div><b>${mast}</b>mastered</div><div><b>${nseen}</b>seen</div><div><b>${due}</b>due now</div><div><b>${t}</b>answered today</div></div></div>
+  <div class="stats"><div><b>${mast}</b>mastered</div><div><b>${nseen}</b>seen of ${Q.length}</div><div><b>${due}</b>due now</div><div><b>${t}</b>answered today</div></div></div>
   <button class="pri big" id="go">Smart practice (24 questions)</button>
+  <p class="muted" style="margin-top:12px">${nseen<Q.length?`${Q.length-nseen} questions still to see: about ${Math.ceil((Q.length-nseen)/(24-OLD))} more rounds, then it switches to revising what you know least.`:"You've seen every question. Rounds now focus on what you know least."}</p>
   <div class="row"><button id="mock">Mock test: 24 in 45 min</button><button id="weak" ${nw?"":"disabled"}>Weak spots (${nw})</button><button id="cheat">Cheat sheet</button></div>
   <h2>Learn or test one topic</h2><div class="topics">${Object.entries(TOP).map(([k,v])=>{const l=Q.filter(q=>q.c===k);const p=mastery(l);return `<button data-t="${k}"><span><b>${v}</b><span>${l.length} Qs, ${p}%</span></span>${bar(p)}</button>`}).join("")}</div>
   <h2>How it works</h2>
-  <p class="muted">Get one right and it waits longer before coming back: 10 minutes, 1 hour, 12 hours, 1 day, then 3 days. Get it wrong and it comes back a few questions later and again in your next rounds. The wrong options are picked to catch you out: dates close to the real one, and people or courts that are easy to mix up. Any wrong option you fall for comes back next time, and the better you know a question, the trickier its options get. Be honest: tap "Just guessing" or "Don't know" before you pick. A correct guess still counts in a mock score, like the real test, but it doesn't count as knowing it, so the question keeps coming back. Being sure and wrong marks it as a top weak spot. A question counts as mastered after four correct answers in a row, spaced out. Aim for 90% readiness and a few mock passes before test day. The real pass mark is 18 out of 24 (75%).</p>
+  <p class="muted">Every round is exactly 24 questions. Until you've seen them all, each round is mostly new questions plus up to 4 you missed before. After that, it revises what you know least. Get a question right the first time and you only need to get it right once more to master it. Miss one and it needs a few more right answers, spread out over time. The wrong options are picked to catch you out: dates close to the real one, and people or courts that are easy to mix up. Any wrong option you fall for comes back next time, and the better you know a question, the trickier its options get. Be honest: tap "Just guessing" or "Don't know" before you pick. A correct guess still counts in a mock score, like the real test, but it doesn't count as knowing it, so the question keeps coming back. Being sure and wrong marks it as a top weak spot. Weak spots gives you your 24 worst at a time, and a question leaves the list once you master it. Mock tests are the best sign you are ready: aim for 80% readiness and several mock passes without relying on guesses before test day. The real pass mark is 18 out of 24 (75%).</p>
   ${STANDALONE?"":`<button id="a2hs" class="big">Add to home screen</button>`}
   <div class="foot"><p class="muted">Progress is saved in this browser only. This is a free, unofficial study tool, not linked to the Home Office. The real test is based only on the official handbook, so if they disagree, trust the handbook.</p><button id="reset">Reset progress</button><div id="rs"></div></div>`;
   if($("#a2hs"))$("#a2hs").onclick=a2hs;
@@ -790,7 +796,7 @@ function learn(t){
 
 function start(mode,list){
   if(!list.length)return home();
-  R={mode,list,i:0,ok:0,lucky:0,bad:[],once:new Set(),back:new Set()};
+  R={mode,list,i:0,ok:0,lucky:0,bad:[],once:new Set()};
   clearInterval(timer);
   if(mode==="mock"){R.end=Date.now()+45*60e3;timer=setInterval(tick,1000)}
   show();
@@ -829,18 +835,16 @@ function choose(i){
 function mark(cls){app.querySelectorAll(".opt").forEach(b=>{const o=R.opts[b.dataset.i];b.className="opt"+(R.sel.includes(o)?" sel":"");if(cls){if(R.a.includes(o))b.className="opt ok";else if(R.sel.includes(o))b.className="opt bad"}})}
 
 function check(){
-  const q=R.list[R.i],ok=R.sel.length===q.a.length&&R.sel.every(x=>q.a.includes(x)),first=!R.once.has(q.id);
+  const q=R.list[R.i],ok=R.sel.length===q.a.length&&R.sel.every(x=>q.a.includes(x));
   const c=R.conf,known=ok&&c==="s";
   R.done=true;R.a=q.a;grade(q,ok,c);
   if(!ok){const s=S[q.id];s.x=[...new Set([...(s.x||[]),...R.sel.filter(x=>!q.a.includes(x))])].slice(-3);save()}
-  if(first){R.once.add(q.id);if(ok)R.ok++;if(ok&&!known)R.lucky++;if(!known)R.bad.push(q)}
+  R.once.add(q.id);if(ok)R.ok++;if(ok&&!known)R.lucky++;if(!known)R.bad.push(q);
   $("#cf").hidden=true;
   if(R.mode==="mock"){mark();setTimeout(next,300);return}
   mark(true);
-  let again="";
-  if(!known&&!R.back.has(q.id)){R.back.add(q.id);R.list.splice(Math.min(R.i+4,R.list.length),0,q);again=" It will come back in a few questions."}
   const msg=known?"Correct.":ok&&c==="g"?"Correct, but you were guessing, so it doesn't count as known yet.":ok?"Lucky! You didn't know it, so it doesn't count yet.":c==="s"?"Not quite, and you were sure, so this one goes to the top of your weak spots. Answer: "+esc(q.a.join(" and ")):"Answer: "+esc(q.a.join(" and "));
-  $("#fb").innerHTML=`<div class="fb ${known?"ok":"bad"}"><b>${msg}</b>${again}<br>${esc(q.n)}</div><button class="pri big" id="nx">Next</button>`;
+  $("#fb").innerHTML=`<div class="fb ${known?"ok":"bad"}"><b>${msg}</b><br>${esc(q.n)}</div><button class="pri big" id="nx">Next</button>`;
   $("#nx").onclick=next;$("#nx").focus();
 }
 function next(){if(!R)return;R.i++;R.i>=R.list.length?finish():show()}
@@ -851,7 +855,7 @@ function finish(){
   if(mock)R.list.slice(R.i+(R.done?1:0)).forEach(q=>{if(!R.once.has(q.id))bad.push(q)});
   const again=bad.slice(),honest=ok-lucky;R=null;
   app.innerHTML=`<h1>${mock?(pass?`<span class="pass">Pass</span>`:`<span class="fail">Not yet</span>`):"Round done"}</h1>
-  <div class="score"><span>${mock?"Test score (pass mark 18)":"Correct first time"}</span><strong>${ok} / ${total}</strong>${bar(total?ok/total*100:0)}
+  <div class="score"><span>${mock?"Test score (pass mark 18)":"Your score"}</span><strong>${ok} / ${total}</strong>${bar(total?ok/total*100:0)}
   <p style="margin:12px 0 0">${lucky?`${lucky} of those were guesses. Without guesses: <b>${honest} / ${total}</b>${mock?(honest>=18?" (still a pass)":" (that would not pass)"):""}.`:"No guesses. All of that is real knowledge."}</p></div>
   <div class="row">${again.length?`<button class="pri" id="redo">Practise these ${again.length} again</button>`:""}<button id="more">Another round</button><button id="h">Home</button></div>
   ${again.length?`<h2>Learn these</h2>`+again.map(q=>`<div class="wrong"><b>${esc(q.q)}</b><br>Answer: ${esc(q.a.join(" and "))}<br><span class="muted">${esc(q.n)}</span></div>`).join(""):`<p>Every answer right. Nice one.</p>`}`;
