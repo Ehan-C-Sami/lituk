@@ -37,7 +37,7 @@ button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 .topics button{display:block;width:100%;text-align:left;margin-bottom:8px}
 .topics span{display:flex;justify-content:space-between;gap:8px;margin-bottom:6px}
 .opt{display:block;width:100%;text-align:left;margin:8px 0;font-size:17px;padding:12px 16px}
-.opt.sel{border-color:var(--blue);background:var(--soft)}
+.opt.sel{border-color:currentColor;font-weight:700;background:var(--soft)}
 .opt.ok{border-color:var(--ok);background:var(--okbg)}
 .opt.bad{border-color:var(--bad);background:var(--badbg)}
 #cf{margin-top:18px}#cf p{margin-bottom:6px}.conf{display:flex;gap:10px}
@@ -706,9 +706,9 @@ const today=()=>new Date().toDateString();
 const mastery=l=>l.length?Math.round(l.reduce((t,q)=>t+Math.min(st(q).b,4),0)/(l.length*4)*100):0;
 const bar=p=>`<div class="bar"><i style="width:${p}%"></i></div>`;
 
-// conf: "s" sure, "g" just guessing, "d" don't know. Only a sure correct answer moves a question up a box;
+// conf: "s" sure, "g" just guessing. Only a sure correct answer moves a question up a box;
 // one never missed or guessed goes straight to box 3, so two right answers master it.
-function grade(q,ok,conf){const s={...st(q)};if(ok&&conf==="s"){s.r++;s.b=Math.min(Math.max(s.b+1,s.w||s.g?0:3),5)}else if(ok){s.g=(s.g||0)+1;s.b=conf==="g"?Math.min(s.b,1):0}else{s.w++;s.b=0;if(conf==="s")s.cw=(s.cw||0)+1}s.d=Date.now()+INT[s.b];S[q.id]=s;const t=today();if(!S._t||S._t.d!==t)S._t={d:t,n:0};S._t.n++;save()}
+function grade(q,ok,conf){const s={...st(q)};if(ok&&conf==="s"){s.r++;s.b=Math.min(Math.max(s.b+1,s.w||s.g?0:3),5)}else if(ok){s.g=(s.g||0)+1;s.b=Math.min(s.b,1)}else{s.w++;s.b=0;if(conf==="s")s.cw=(s.cw||0)+1}s.d=Date.now()+INT[s.b];S[q.id]=s;const t=today();if(!S._t||S._t.d!==t)S._t={d:t,n:0};S._t.n++;save()}
 
 // until every question has been seen: up to 4 missed ones, the rest new. After that: due reviews (weakest first), then the soonest-due rest
 const OLD=4;
@@ -750,6 +750,7 @@ let R=null,timer=0;
 function head(){$("#hd").textContent=`Ready: ${mastery(Q)}%`}
 
 function home(){
+  if(R&&R.mode==="mock")R.list.forEach((q,i)=>{if(R.log[i])record(q,R.log[i])}); // left early: keep what was learned
   R=null;clearInterval(timer);head();
   const now=Date.now(),m=mastery(Q),mast=Q.filter(q=>st(q).b>=4).length,due=Q.filter(q=>seen(q)&&st(q).d<=now).length,nseen=Q.filter(seen).length,t=S._t&&S._t.d===today()?S._t.n:0,nw=Q.filter(shaky).length;
   app.innerHTML=`<h1>Get test-ready, one round at a time</h1>
@@ -761,7 +762,7 @@ function home(){
   <div class="row"><button id="mock">Mock test: 24 in 45 min</button><button id="weak" ${nw?"":"disabled"}>Weak spots (${nw})</button><button id="cheat">Cheat sheet</button></div>
   <h2>Learn or test one topic</h2><div class="topics">${Object.entries(TOP).map(([k,v])=>{const l=Q.filter(q=>q.c===k);const p=mastery(l);return `<button data-t="${k}"><span><b>${v}</b><span>${l.length} Qs, ${p}%</span></span>${bar(p)}</button>`}).join("")}</div>
   <h2>How it works</h2>
-  <p class="muted">Every round is exactly 24 questions. Until you've seen them all, each round is mostly new questions plus up to 4 you missed before. After that, it revises what you know least. Get a question right the first time and you only need to get it right once more to master it. Miss one and it needs a few more right answers, spread out over time. The wrong options are picked to catch you out: dates close to the real one, and people or courts that are easy to mix up. Any wrong option you fall for comes back next time, and the better you know a question, the trickier its options get. Be honest: tap "Just guessing" or "Don't know" before you pick. A correct guess still counts in a mock score, like the real test, but it doesn't count as knowing it, so the question keeps coming back. Being sure and wrong marks it as a top weak spot. Weak spots gives you your 24 worst at a time, and a question leaves the list once you master it. Mock tests are the best sign you are ready: aim for 80% readiness and several mock passes without relying on guesses before test day. The real pass mark is 18 out of 24 (75%).</p>
+  <p class="muted">Every round is exactly 24 questions. Until you've seen them all, each round is mostly new questions plus up to 4 you missed before. After that, it revises what you know least. Get a question right the first time and you only need to get it right once more to master it. Miss one and it needs a few more right answers, spread out over time. The wrong options are picked to catch you out: dates close to the real one, and people or courts that are easy to mix up. Any wrong option you fall for comes back next time, and the better you know a question, the trickier its options get. Be honest: tap "Just guessing" before you pick if you don't really know. A correct guess still counts in a mock score, like the real test, but it doesn't count as knowing it, so the question keeps coming back. Being sure and wrong marks it as a top weak spot. Weak spots gives you your 24 worst at a time, and a question leaves the list once you master it. Mock tests are the best sign you are ready: aim for 80% readiness and several mock passes without relying on guesses before test day. The real pass mark is 18 out of 24 (75%).</p>
   ${STANDALONE?"":`<button id="a2hs" class="big">Add to home screen</button>`}
   <div class="foot"><p class="muted">Progress is saved in this browser only. This is a free, unofficial study tool, not linked to the Home Office. The real test is based only on the official handbook, so if they disagree, trust the handbook.</p><button id="reset">Reset progress</button><div id="rs"></div></div>`;
   if($("#a2hs"))$("#a2hs").onclick=a2hs;
@@ -796,64 +797,83 @@ function learn(t){
 
 function start(mode,list){
   if(!list.length)return home();
-  R={mode,list,i:0,ok:0,lucky:0,bad:[],once:new Set()};
+  R={mode,list,i:0,ok:0,lucky:0,bad:[],opts:[],log:[]};
   clearInterval(timer);
   if(mode==="mock"){R.end=Date.now()+45*60e3;timer=setInterval(tick,1000)}
   show();
 }
 function tick(){const s=Math.max(0,Math.round((R.end-Date.now())/1000)),el=$("#tm");if(el)el.textContent=`${s/60|0}:${String(s%60).padStart(2,"0")} left`;if(!s)finish()}
 
+// R.log[i] is the saved answer to question i. Practice marks it at once and locks it; a mock marks everything at the end, so answers can change
+const HINT='Not sure? Tap "Just guessing" first, then pick your best answer.';
 function show(){
-  const q=R.list[R.i];
-  R.opts=options(q);R.sel=[];R.done=false;R.conf="s";
-  const multi=q.a.length>1,mock=R.mode==="mock";
+  const q=R.list[R.i],e=R.log[R.i],mock=R.mode==="mock",multi=q.a.length>1,last=R.i===R.list.length-1;
+  R.o=R.opts[R.i]||(R.opts[R.i]=options(q));R.sel=e?e.sel:[];R.conf=e?e.conf:"s";R.done=!!e&&!mock;
   app.innerHTML=`<div class="top"><span>Question ${R.i+1} of ${R.list.length}</span>${mock?`<b id="tm"></b>`:`<span class="tag">${esc(TOP[q.c])}</span>`}</div>
   ${bar(R.i/R.list.length*100)}
-  <p class="q">${esc(q.q)}</p>${multi?`<p class="muted">Choose two answers.</p>`:""}
-  ${R.opts.map((o,i)=>`<button class="opt" data-i="${i}">${esc(o)}</button>`).join("")}
-  <div id="fb"></div>
-  <div id="cf"><p class="muted" id="ch">Not sure? Tap one of these first, then pick your best answer.</p>
-  <div class="conf"><button data-c="d" aria-pressed="false">Don't know</button><button data-c="g" aria-pressed="false">Just guessing</button></div></div>
-  <div class="row"><button id="quit">${mock?"End test":"Back to home"}</button></div>`;
+  <p class="q">${esc(q.q)}</p>${multi?`<p class="muted">Choose two answers.${mock&&e?" To change one, tap it to unselect it first.":""}</p>`:""}
+  ${R.o.map((o,i)=>`<button class="opt" data-i="${i}">${esc(o)}</button>`).join("")}
+  <div id="fb">${mock&&e?`<button class="pri big" id="nx">${last?"Finish test":"Next"}</button>`:""}</div>
+  <div id="cf"><p class="muted" id="ch">${HINT}</p>
+  <div class="conf"><button id="gs" aria-pressed="false">Just guessing</button></div></div>
+  <div class="row">${R.i?`<button id="pv">Previous question</button>`:""}<button id="quit">${mock?"End test":"Back to home"}</button></div>`;
   app.querySelectorAll(".opt").forEach(b=>b.onclick=()=>choose(+b.dataset.i));
-  app.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>setConf(b.dataset.c));
+  $("#gs").onclick=guess;
+  if(R.i)$("#pv").onclick=prev;
+  if(mock&&e)$("#nx").onclick=next;
   $("#quit").onclick=()=>mock?finish():home();
+  if(e){mark(!mock);paintGuess();if(!mock)feedback()}
   if(mock)tick();
   scrollTo(0,0);
 }
 
-function setConf(c){
-  if(!R||R.done)return;R.conf=R.conf===c?"s":c;
-  app.querySelectorAll("[data-c]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.c===R.conf));
-  $("#ch").textContent=R.conf==="s"?"Not sure? Tap one of these first, then pick your best answer.":"OK, now pick your best answer above.";
+function paintGuess(){
+  $("#gs").setAttribute("aria-pressed",R.conf==="g");
+  $("#ch").textContent=R.conf==="g"?"OK, now pick your best answer above.":HINT;
+}
+function guess(){
+  if(!R||R.done)return;R.conf=R.conf==="g"?"s":"g";
+  if(R.log[R.i])R.log[R.i].conf=R.conf;
+  paintGuess();
 }
 function choose(i){
-  if(!R||R.done)return;const q=R.list[R.i],o=R.opts[i];
-  if(q.a.length>1){R.sel=R.sel.includes(o)?R.sel.filter(x=>x!==o):[...R.sel,o];mark();if(R.sel.length<2)return}else R.sel=[o];
+  if(!R||R.done)return;const q=R.list[R.i],o=R.o[i];
+  if(q.a.length>1){
+    if(R.sel.includes(o))R.sel=R.sel.filter(x=>x!==o);else if(R.sel.length<2)R.sel=[...R.sel,o];else return;
+    mark();if(R.sel.length<2)return;
+  }else R.sel=[o];
   check();
 }
-function mark(cls){app.querySelectorAll(".opt").forEach(b=>{const o=R.opts[b.dataset.i];b.className="opt"+(R.sel.includes(o)?" sel":"");if(cls){if(R.a.includes(o))b.className="opt ok";else if(R.sel.includes(o))b.className="opt bad"}})}
+function mark(cls){app.querySelectorAll(".opt").forEach(b=>{const o=R.o[b.dataset.i],a=R.list[R.i].a;b.className="opt"+(R.sel.includes(o)?" sel":"");if(cls){if(a.includes(o))b.className="opt ok";else if(R.sel.includes(o))b.className="opt bad"}})}
 
+const right=(q,e)=>e.sel.length===q.a.length&&e.sel.every(x=>q.a.includes(x));
+// save one answer to progress and to this round's score
+function record(q,e){
+  const ok=right(q,e);grade(q,ok,e.conf);
+  if(!ok){const s=S[q.id];s.x=[...new Set([...(s.x||[]),...e.sel.filter(x=>!q.a.includes(x))])].slice(-3);save()}
+  if(ok)R.ok++;if(ok&&e.conf==="g")R.lucky++;if(!ok||e.conf==="g")R.bad.push(q);
+}
 function check(){
-  const q=R.list[R.i],ok=R.sel.length===q.a.length&&R.sel.every(x=>q.a.includes(x));
-  const c=R.conf,known=ok&&c==="s";
-  R.done=true;R.a=q.a;grade(q,ok,c);
-  if(!ok){const s=S[q.id];s.x=[...new Set([...(s.x||[]),...R.sel.filter(x=>!q.a.includes(x))])].slice(-3);save()}
-  R.once.add(q.id);if(ok)R.ok++;if(ok&&!known)R.lucky++;if(!known)R.bad.push(q);
+  const e=R.log[R.i]={sel:R.sel,conf:R.conf};R.done=true;
+  if(R.mode==="mock"){mark();setTimeout(()=>{if(!R||!R.done)return;R.i===R.list.length-1?show():next()},300);return}
+  record(R.list[R.i],e);mark(true);feedback();
+}
+function feedback(){
+  const q=R.list[R.i],e=R.log[R.i],ok=right(q,e),g=e.conf==="g",ans="Answer: "+esc(q.a.join(" and "));
   $("#cf").hidden=true;
-  if(R.mode==="mock"){mark();setTimeout(next,300);return}
-  mark(true);
-  const msg=known?"Correct.":ok&&c==="g"?"Correct, but you were guessing, so it doesn't count as known yet.":ok?"Lucky! You didn't know it, so it doesn't count yet.":c==="s"?"Not quite, and you were sure, so this one goes to the top of your weak spots. Answer: "+esc(q.a.join(" and ")):"Answer: "+esc(q.a.join(" and "));
-  $("#fb").innerHTML=`<div class="fb ${known?"ok":"bad"}"><b>${msg}</b><br>${esc(q.n)}</div><button class="pri big" id="nx">Next</button>`;
+  $("#fb").innerHTML=`<div class="fb ${ok&&!g?"ok":"bad"}"><b>${ok?(g?"Correct, but you were guessing, so it doesn't count as known yet.":"Correct."):g?ans:"Not quite, and you were sure, so this one goes to the top of your weak spots. "+ans}</b><br>${esc(q.n)}</div><button class="pri big" id="nx">Next</button>`;
   $("#nx").onclick=next;$("#nx").focus();
 }
 function next(){if(!R)return;R.i++;R.i>=R.list.length?finish():show()}
+// R.done is only true in a mock during the short pause after an answer
+function prev(){if(!R||!R.i||(R.mode==="mock"&&R.done))return;R.i--;show()}
 
 function finish(){
-  if(!R)return;clearInterval(timer);head();
-  const mock=R.mode==="mock",total=mock?24:R.once.size,ok=R.ok,lucky=R.lucky,pass=ok>=18,bad=R.bad;
-  if(mock)R.list.slice(R.i+(R.done?1:0)).forEach(q=>{if(!R.once.has(q.id))bad.push(q)});
-  const again=bad.slice(),honest=ok-lucky;R=null;
+  if(!R)return;clearInterval(timer);
+  const mock=R.mode==="mock";
+  if(mock)R.list.forEach((q,i)=>R.log[i]?record(q,R.log[i]):R.bad.push(q));
+  const total=R.list.length,ok=R.ok,lucky=R.lucky,pass=ok>=18,bad=R.bad;
+  const again=bad.slice(),honest=ok-lucky;R=null;head();
   app.innerHTML=`<h1>${mock?(pass?`<span class="pass">Pass</span>`:`<span class="fail">Not yet</span>`):"Round done"}</h1>
   <div class="score"><span>${mock?"Test score (pass mark 18)":"Your score"}</span><strong>${ok} / ${total}</strong>${bar(total?ok/total*100:0)}
   <p style="margin:12px 0 0">${lucky?`${lucky} of those were guesses. Without guesses: <b>${honest} / ${total}</b>${mock?(honest>=18?" (still a pass)":" (that would not pass)"):""}.`:"No guesses. All of that is real knowledge."}</p></div>
@@ -898,7 +918,7 @@ function a2hs(auto){
   const l=document.createElement("link");l.rel="apple-touch-icon";l.href=cv.toDataURL("image/png");document.head.append(l);
 }
 $("#home").onclick=home;
-document.addEventListener("keydown",e=>{if(!R)return;const n=+e.key,k=e.key.toLowerCase();if(k==="d"||k==="g"){setConf(k)}else if(n>=1&&n<=R.opts.length){choose(n-1);e.preventDefault()}else if(e.key==="Enter"&&R.done&&R.mode!=="mock"&&document.activeElement.tagName!=="BUTTON"){next()}});
+document.addEventListener("keydown",e=>{if(!R)return;const n=+e.key,k=e.key.toLowerCase();if(k==="g"){guess()}else if(n>=1&&n<=R.o.length){choose(n-1);e.preventDefault()}else if(e.key==="Enter"&&R.done&&R.mode!=="mock"&&document.activeElement.tagName!=="BUTTON"){next()}});
 home();
 // show the steps once on a first visit, unless already installed or shown inside another page
 if(!STANDALONE&&self===top&&!S._a2hs){S._a2hs=1;save();setTimeout(()=>a2hs(true),1500)}
